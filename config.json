@@ -1,13 +1,29 @@
 {
   "name": "@vcmap/print",
   "contactDetails": {
-    "department": "Entwicklung",
-    "name": "Virtual City Systems",
-    "streetAddress": "Tauentzienstr. 7 b/c",
-    "zipAndCity": "10789 Berlin",
-    "country": "Germany",
-    "mail": "info@vc.systems",
-    "phone": "+49 (0) 30 . 8904 . 871 . 0",
-    "fax": "+49 (0) 30 . 8904 . 871 . 0"
+    "department": "Hanse- und Universitätstadt Rostock",
+    "name": "Kataster-, Vermessungs- und Liegenschaftsamt",
+    "streetAddress": "An der Jägerbäk 3",
+    "zipAndCity": "18069 Rostock",
+    "country": "Deutschland",
+    "mail": "geodienste@rostock.de",
+    "phone": "",
+    "fax": ""
+  },
+  "formatList": [
+    "A5",
+    "A4",
+    "A3",
+    "A2"
+  ],
+  "printLinkToMap": true,
+  "printQR": true,
+  "printObliqueName": false,
+  "printFeatureInfo": false,
+  "charLimit": 500,
+  "font": {
+    "name": "fira-sans",
+    "regular": "plugin-assets/fonts/fira-sans.regular.ttf",
+    "bold": "plugin-assets/fonts/fira-sans.bold.ttf"
   }
 }
