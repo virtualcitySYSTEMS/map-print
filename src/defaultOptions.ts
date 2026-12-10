@@ -1,8 +1,8 @@
-import type {
+import {
   LegendOrientationOptions,
   OrientationOptions,
-  PrintConfig,
-} from './common/configManager.js';
+} from './common/orientationOptions.js';
+import type { PrintConfig } from './common/configManager.js';
 
 export default (): Required<PrintConfig> => {
   return {
@@ -10,8 +10,8 @@ export default (): Required<PrintConfig> => {
     formatDefault: 'A4',
     ppiList: [150, 300, 450],
     ppiDefault: 300,
-    orientationOptions: 'both' as OrientationOptions,
-    orientationDefault: 'portrait' as OrientationOptions.PORTRAIT,
+    orientationOptions: OrientationOptions.BOTH,
+    orientationDefault: OrientationOptions.PORTRAIT,
     allowTitle: true,
     allowDescription: true,
     printLogo: true,
@@ -26,7 +26,8 @@ export default (): Required<PrintConfig> => {
     printCopyright: true,
     printFeatureInfo: true,
     printLegend: true,
-    legendOrientation: 'sameAsMap' as LegendOrientationOptions,
+    legendOrientation: LegendOrientationOptions.SAME_AS_MAP,
     legendFormat: 'sameAsMap',
+    pdfLayoutProvider: '',
   };
 };

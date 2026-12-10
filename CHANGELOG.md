@@ -1,3 +1,16 @@
+# v4.1.0
+
+- Added `pdfLayoutProvider` configuration option allowing another plugin to provide a custom PDF layout by implementing `createPdf(context)`. The interface is documented in the README section "Custom PDF layouts". It is versioned (PDF layout API 1.0.0): providers declare the supported versions in `pdfLayoutApi` and receive the current one as `context.apiVersion`. A request lives as long as the PDF window that started it: `context.signal` is aborted when the window is closed or replaced, or the print plugin is removed, and the result of an aborted request is ignored (see "Request lifecycle"). Providers without `createPdf` fall back to the default layout, and invalid results are reported to the user. On phone-width screens, where only one window can be open, the default layout is always used. In the config editor, the provider is selected from the loaded plugins declaring `pdfLayoutApi`; incompatible ones are listed but disabled.
+- Fixed overlapping map renders (PDF, JPG, PDF layout providers) leaving the map at a wrong resolution or size: renders are now run one after the other
+- Fixed the JPG window staying busy without an error message when creating the image failed
+- Fixed a raw browser error being shown instead of a translated message when the JPG is too large to be created
+- Fixed the JPG still being downloaded after its window was closed while it was created
+- Fixed the FeatureInfo option of the PDF window being offered when `printFeatureInfo` is disabled, after selecting a feature while the window is open
+- Fixed the PDF window staying busy without an error message when collecting the PDF content (e.g. map information, map link, overlays) failed
+- Fixed an empty contact section being printed when all contact details are empty
+- Fixed an empty map information section being printed when neither the oblique image name nor the coordinates apply
+- Fixed event listeners being leaked each time a PDF with copyright was created
+
 # v4.0.2
 
 - Included Swipe Tool overlay (divider line and labels) in exported PDF and JPG when active

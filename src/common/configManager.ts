@@ -7,26 +7,10 @@ import { getLogger } from '@vcsuite/logger';
 import standardPageSizes from '../pdf/standardPageSizes.js';
 import getDefaultOptions from '../defaultOptions.js';
 import { name } from '../../package.json';
-
-/** Enumeration of allowed orientations. */
-export enum OrientationOptions {
-  /** Always landscape orientation. */
-  LANDSCAPE = 'landscape',
-  /** Always portrait orientation. */
-  PORTRAIT = 'portrait',
-  /** User can select between landscape and portrait. */
-  BOTH = 'both',
-}
-
-/** Enumeration of allowed orientations for the legend. */
-export enum LegendOrientationOptions {
-  /** Always same orientation as the one choosed by the user. */
-  SAME_AS_MAP = 'sameAsMap',
-  /** Always landscape orientation. */
-  LANDSCAPE = 'landscape',
-  /** Always portrait orientation. */
-  PORTRAIT = 'portrait',
-}
+import {
+  LegendOrientationOptions,
+  OrientationOptions,
+} from './orientationOptions.js';
 
 export type LegendFormatOptions = keyof typeof standardPageSizes | 'sameAsMap';
 
@@ -110,6 +94,11 @@ export type PrintConfig = {
   legendOrientation?: LegendOrientationOptions;
   /** The page format for the legend entries. */
   legendFormat?: LegendFormatOptions;
+  /**
+   * Name of a plugin implementing the PdfLayoutProvider interface. If set and the plugin is loaded,
+   * creating a PDF is delegated to this plugin instead of using the default layout.
+   */
+  pdfLayoutProvider?: string;
 };
 
 export type PrintState = {
@@ -292,6 +281,13 @@ export function getConfigAndState(
   const contactDetails: ContactInfo =
     config.contactDetails || defaultOptions.contactDetails;
 
+  /**
+   * Name of the plugin providing a custom PDF layout.
+   * @example "@customer/pdf-layout"
+   */
+  const pdfLayoutProvider: string =
+    config.pdfLayoutProvider || defaultOptions.pdfLayoutProvider;
+
   return {
     // setup configuration of the plugin
     config: {
@@ -315,6 +311,7 @@ export function getConfigAndState(
       printCoordinates,
       coordinatesProj,
       contactDetails,
+      pdfLayoutProvider,
       // screenshot
       resolutionList,
       resolutionDefault,
@@ -370,6 +367,7 @@ export function validate(options: PrintConfig): void {
       options.resolutionList || defaultOptions.resolutionList;
     check(options.resolutionDefault, maybe(oneOf(...resolutionList)));
     check(options.contactDetails, maybe(strict(contactKeysPattern)));
+    check(options.pdfLayoutProvider, maybe(String));
   } catch (err) {
     getLogger(name).error('Invalid config', err);
   }

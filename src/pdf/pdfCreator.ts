@@ -4,11 +4,11 @@ import { JSPDF_PPI } from '../common/util.js';
 import pageSizes from './standardPageSizes.js';
 import type { PageStyle } from './styles.js';
 import { pageStyles, fontWeights } from './styles.js';
+import { contactKeysPattern } from '../common/configManager.js';
 import {
-  contactKeysPattern,
   LegendOrientationOptions,
   OrientationOptions,
-} from '../common/configManager.js';
+} from '../common/orientationOptions.js';
 import getDefaultOptions from '../defaultOptions.js';
 import { addLayerLegend } from './pdfLegendHelper.js';
 

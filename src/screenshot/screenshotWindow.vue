@@ -43,7 +43,12 @@
     ref,
   } from 'vue';
   import type { VcsUiApp } from '@vcmap/ui';
-  import { VcsSelect, VcsLabel, VcsFormButton } from '@vcmap/ui';
+  import {
+    NotificationType,
+    VcsSelect,
+    VcsLabel,
+    VcsFormButton,
+  } from '@vcmap/ui';
   import {
     VOverlay,
     VIcon,
@@ -80,6 +85,8 @@
 
       const running = ref(false);
       const mapAspectRatio = ref();
+      // Aborts the running export when the window is closed, so nothing is downloaded afterwards.
+      let controller: AbortController | undefined;
 
       /**
        * calculates the aspect ratio of the map.
@@ -110,6 +117,7 @@
 
       onUnmounted(() => {
         window.removeEventListener('resize', handleResizeEvent);
+        controller?.abort();
       });
 
       // calculate the possible width and heights for creating the screenshot.
@@ -139,6 +147,8 @@
        */
       async function createJPG(): Promise<void> {
         running.value = true;
+        controller = new AbortController();
+        const { signal } = controller;
         const jpgCreateFunction = (
           canvas: HTMLCanvasElement,
         ): Promise<Blob | null> => {
@@ -146,26 +156,38 @@
             canvas.toBlob(resolve, 'image/jpeg');
           });
         };
-        const map = app.maps.activeMap!;
-        const mapElement = getMapElement(map);
         const width =
           mapAspectRatio.value >= 1
             ? state.selectedResolution
             : state.selectedResolution * mapAspectRatio.value;
-        const swipeOverlay = await getSwipeToolCanvas(
-          app,
-          mapElement,
-          state.selectedPpi,
-        );
-        const overlays = swipeOverlay ? [swipeOverlay] : undefined;
-        await createAndHandleBlob(
-          app,
-          width,
-          jpgCreateFunction,
-          'map.jpg',
-          overlays,
-        );
-        running.value = false;
+        const { selectedPpi } = state;
+        try {
+          // the overlay is created in the queued render step, so it matches the rendered map
+          await createAndHandleBlob(
+            app,
+            width,
+            jpgCreateFunction,
+            'map.jpg',
+            async () => [
+              await getSwipeToolCanvas(
+                app,
+                getMapElement(app.maps.activeMap!),
+                selectedPpi,
+              ),
+            ],
+            signal,
+          );
+        } catch (e) {
+          // the window was closed: the export is no longer wanted
+          if (!signal.aborted) {
+            app.notifier.add({
+              type: NotificationType.ERROR,
+              message: e instanceof Error ? e.message : String(e),
+            });
+          }
+        } finally {
+          running.value = false;
+        }
       }
 
       return {

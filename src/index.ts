@@ -161,12 +161,22 @@ export default function plugin(options: PrintConfig): PrintPlugin {
             },
             iframeNotSupported:
               'Aufgrund technischer Beschränkungen können Legendenelemente des Typs Iframe nicht gedruckt werden.',
+            layoutProviderMissing:
+              'Das PDF-Layout-Plugin "{provider}" ist nicht geladen. Das Standard-Layout wird verwendet.',
+            layoutProviderIncompatible:
+              'Das PDF-Layout-Plugin "{provider}" unterstützt die PDF-Layout-API {range}, das Druck-Plugin stellt Version {version} bereit. Das Standard-Layout wird verwendet.',
+            layoutProviderInvalid:
+              'Das PDF-Layout-Plugin "{provider}" implementiert createPdf nicht. Das Standard-Layout wird verwendet.',
+            layoutProviderInvalidResult:
+              'Das PDF-Layout-Plugin "{provider}" hat ein ungültiges Ergebnis zurückgegeben. Es wurde kein PDF erstellt.',
           },
           image: {
             tooltip: 'Bilddatei (JPG) der aktuellen Ansicht erstellen',
             header: 'Bild erstellen',
             resolution: 'Auflösung',
             createButton: 'Erstellen',
+            failed:
+              'Das Bild konnte nicht erstellt werden. Bitte wählen Sie eine kleinere Auflösung.',
           },
           editor: {
             format: 'Papierformat',
@@ -207,6 +217,14 @@ export default function plugin(options: PrintConfig): PrintPlugin {
             },
             resolutionList: 'Verfügbare Auflösungen (px)',
             resolutionDefault: 'Standard Auflösung',
+            pdfLayoutProvider: 'Plugin für eigenes PDF-Layout',
+            pdfLayoutProviderHint:
+              'Plugin, das die PDF-Erstellung übernimmt. Aufgeführt sind die geladenen Plugins, die pdfLayoutApi angeben. Nicht kompatible Plugins können nicht ausgewählt werden.',
+            pdfLayoutDefault: 'Standard-Layout',
+            pdfLayoutProviderIncompatible:
+              'Nicht kompatibel: unterstützt PDF-Layout-API {range}, nicht {version}',
+            pdfLayoutProviderInvalid: 'Implementiert createPdf nicht',
+            pdfLayoutProviderMissing: 'Nicht geladen',
           },
         },
       },
@@ -240,12 +258,22 @@ export default function plugin(options: PrintConfig): PrintPlugin {
             },
             iframeNotSupported:
               'Due to technical limitations, legend items of type Iframe cannot be printed.',
+            layoutProviderMissing:
+              'The PDF layout plugin "{provider}" is not loaded. The default layout is used.',
+            layoutProviderIncompatible:
+              'The PDF layout plugin "{provider}" supports PDF layout API {range}, the print plugin provides version {version}. The default layout is used.',
+            layoutProviderInvalid:
+              'The PDF layout plugin "{provider}" does not implement createPdf. The default layout is used.',
+            layoutProviderInvalidResult:
+              'The PDF layout plugin "{provider}" returned an invalid result. No PDF was created.',
           },
           image: {
             tooltip: 'Create image file (JPG) of current view',
             header: 'Create JPG',
             resolution: 'Resolution',
             createButton: 'Create',
+            failed:
+              'The image could not be created. Please choose a lower resolution.',
           },
           editor: {
             format: 'Paper size',
@@ -286,6 +314,14 @@ export default function plugin(options: PrintConfig): PrintPlugin {
             },
             resolutionList: 'Available resolutions (px)',
             resolutionDefault: 'Default resolution',
+            pdfLayoutProvider: 'Custom PDF layout plugin',
+            pdfLayoutProviderHint:
+              'Plugin that creates the PDF. Lists the loaded plugins declaring pdfLayoutApi. Incompatible plugins cannot be selected.',
+            pdfLayoutDefault: 'Default layout',
+            pdfLayoutProviderIncompatible:
+              'Incompatible: supports PDF layout API {range}, not {version}',
+            pdfLayoutProviderInvalid: 'Does not implement createPdf',
+            pdfLayoutProviderMissing: 'Not loaded',
           },
         },
       },

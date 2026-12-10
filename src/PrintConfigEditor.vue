@@ -218,6 +218,21 @@
             </v-col>
           </v-row>
         </template>
+        <v-row no-gutters>
+          <v-col>
+            <VcsLabel html-for="pdfLayoutProvider">
+              {{ $t('print.editor.pdfLayoutProvider') }}
+            </VcsLabel>
+          </v-col>
+          <v-col cols="6">
+            <VcsSelect
+              id="pdfLayoutProvider"
+              v-model="localConfig.pdfLayoutProvider"
+              :items="pdfLayoutProviderItems"
+              :tooltip="$t('print.editor.pdfLayoutProviderHint')"
+            />
+          </v-col>
+        </v-row>
       </v-container>
     </VcsFormSection>
     <VcsFormSection
@@ -281,16 +296,37 @@
     VcsChipArrayInput,
     VcsProjection,
   } from '@vcmap/ui';
+  import type { VcsUiApp } from '@vcmap/ui';
   import { Projection, wgs84Projection } from '@vcmap/core';
   import type { PropType } from 'vue';
-  import { defineComponent, ref, toRaw } from 'vue';
+  import {
+    computed,
+    defineComponent,
+    inject,
+    onUnmounted,
+    ref,
+    shallowRef,
+    toRaw,
+  } from 'vue';
   import getDefaultOptions from './defaultOptions.js';
   import type { ContactInfo, PrintConfig } from './common/configManager.js';
   import {
     LegendOrientationOptions,
     OrientationOptions,
-  } from './common/configManager.js';
+  } from './common/orientationOptions.js';
   import standardPageSizes from './pdf/standardPageSizes.js';
+  import type { PdfLayoutProvider } from './pdf/pdfLayout.js';
+  import {
+    checkPdfLayoutProvider,
+    PDF_LAYOUT_API_VERSION,
+  } from './pdf/pdfLayout.js';
+
+  type PdfLayoutProviderItem = {
+    value: string;
+    title: string;
+    /** passed to the list item of the select */
+    props?: { subtitle?: string; disabled?: boolean };
+  };
 
   export default defineComponent({
     name: 'PrintConfigEditor',
@@ -318,6 +354,7 @@
       },
     },
     setup(props) {
+      const app = inject('vcsApp') as VcsUiApp;
       const defaultOptions = getDefaultOptions();
       const config = props.getConfig();
       const localConfig = ref<PrintConfig>(
@@ -374,6 +411,73 @@
         'fax',
       ]);
 
+      // the provider configured when the editor was opened. Listed even if it is not loaded or
+      // cannot be used, so the config is kept unless the user selects another provider.
+      const configuredProvider = localConfig.value.pdfLayoutProvider;
+
+      // the loaded plugins, updated when a plugin is added, removed or replaced (replacing raises added)
+      const plugins = shallowRef([...app.plugins]);
+      const updatePlugins = (): void => {
+        plugins.value = [...app.plugins];
+      };
+      const pluginListeners = [
+        app.plugins.added.addEventListener(updatePlugins),
+        app.plugins.removed.addEventListener(updatePlugins),
+      ];
+      onUnmounted(() => {
+        pluginListeners.forEach((removeListener) => {
+          removeListener();
+        });
+      });
+
+      // the plugins declaring pdfLayoutApi. Those this print plugin cannot use are disabled.
+      // Computed, so the list follows the loaded plugins and the subtitles follow the locale.
+      const pdfLayoutProviderItems = computed(() => {
+        const items: PdfLayoutProviderItem[] = [
+          { value: '', title: 'print.editor.pdfLayoutDefault' },
+        ];
+        plugins.value.forEach((plugin) => {
+          const provider = plugin as Partial<PdfLayoutProvider>;
+          if (
+            provider.pdfLayoutApi === undefined &&
+            plugin.name !== configuredProvider
+          ) {
+            return;
+          }
+          const issue = checkPdfLayoutProvider(provider);
+          let subtitle: string | undefined;
+          if (issue === 'incompatible') {
+            subtitle = app.vueI18n.t(
+              'print.editor.pdfLayoutProviderIncompatible',
+              {
+                range: provider.pdfLayoutApi || '-',
+                version: PDF_LAYOUT_API_VERSION,
+              },
+            );
+          } else if (issue === 'invalid') {
+            subtitle = app.vueI18n.t('print.editor.pdfLayoutProviderInvalid');
+          }
+          items.push({
+            value: plugin.name,
+            title: plugin.name,
+            props: { subtitle, disabled: !!issue },
+          });
+        });
+        if (
+          configuredProvider &&
+          !plugins.value.some(({ name }) => name === configuredProvider)
+        ) {
+          items.push({
+            value: configuredProvider,
+            title: configuredProvider,
+            props: {
+              subtitle: app.vueI18n.t('print.editor.pdfLayoutProviderMissing'),
+            },
+          });
+        }
+        return items;
+      });
+
       function updateDefault<T extends keyof PrintConfig>(
         prop: T,
         array: PrintConfig[T][],
@@ -402,6 +506,9 @@
           localConfig.value.printMapInfo = false;
           delete localConfig.value.coordinatesProj;
         }
+        if (!localConfig.value.pdfLayoutProvider) {
+          delete localConfig.value.pdfLayoutProvider;
+        }
         const { coordinatesProj } = localConfig.value;
         if (coordinatesProj) {
           if (
@@ -420,6 +527,7 @@
         orientationOptionsItems,
         legendOrientationOptions,
         legendFormatOptions,
+        pdfLayoutProviderItems,
         printContactDetails,
         contactKeys,
         configKeys,

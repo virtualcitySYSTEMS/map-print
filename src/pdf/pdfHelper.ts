@@ -108,7 +108,7 @@ function getCoordinateInfo(
 /**
  * Get informations about the current map view.
  * @param app The vcs ui app.
- * @returns Information about the map that can be displayed in mapInfo text element.
+ * @returns Information about the map that can be displayed in mapInfo text element, or undefined if there is nothing to print.
  */
 export async function getMapInfo(
   app: VcsUiApp,
@@ -158,6 +158,9 @@ export async function getMapInfo(
     }
   }
 
+  if (text.length === 0) {
+    return undefined;
+  }
   return { header: app.vueI18n.t('print.pdf.content.mapInfo'), text };
 }
 
@@ -174,7 +177,9 @@ export async function getMapLink(app: VcsUiApp): Promise<string> {
  * @returns A string containing unique tuples of provider and year for all sources.
  */
 export function getCopyright(app: VcsUiApp): string | undefined {
-  const copyrightEntries = getAttributions(app).entries;
+  // only the current attributions are needed, so the listeners are removed right away
+  const { entries: copyrightEntries, destroy } = getAttributions(app);
+  destroy();
   if (copyrightEntries) {
     const copyright = copyrightEntries
       .map((entry) => {
@@ -192,11 +197,7 @@ export function getCopyright(app: VcsUiApp): string | undefined {
       })
       .filter(Boolean);
 
-    let filtered = [...new Set(copyright)].join(' | ');
-    if (filtered[filtered.length - 1] === '| ') {
-      filtered = filtered.slice(0, filtered.length - 2);
-    }
-    return filtered;
+    return [...new Set(copyright)].join(' | ');
   }
   return undefined;
 }
